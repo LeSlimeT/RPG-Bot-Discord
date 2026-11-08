@@ -1,6 +1,6 @@
 {
   "name": "system-discord-rpg",
-  "version": "0.30.1",
+  "version": "0.30.2",
   "private": true,
   "type": "module",
   "description": "SYSTEM - persistent Discord RPG inspired by Solo Leveling and Second Life Ranker",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "node --watch src/index.js",
-    "start": "node src/index.js",
+    "start": "sh scripts/start.sh",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
@@ -17,7 +17,7 @@
     "commands:deploy": "node src/deploy-commands.js",
     "test": "node --test",
     "postinstall": "prisma generate",
-    "start:prod": "sh scripts/start.sh"
+    "start:bare": "node src/index.js"
   },
   "dependencies": {
     "@prisma/client": "^6.14.0",

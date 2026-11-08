@@ -38,7 +38,7 @@ Si l'hébergeur te donne un domaine, rien d'autre à acheter : le bot sert lui-m
    ```
    `WEB_BASE_URL` : sans `/` à la fin, exactement l'adresse que tu tapes dans le navigateur.
 3. **Port** : le site écoute sur la variable `PORT` du panel si elle existe, sinon sur `WEB_PORT` (3000 par défaut). Si l'hébergeur te demande « quel port ton application utilise », donne celui-là (ou fixe `WEB_PORT` à la valeur qu'il impose).
-4. **Commande de démarrage** : `npm run start:prod` (applique les migrations, enregistre les commandes slash, lance le bot). `npm install` génère le client Prisma tout seul.
+4. **Commande de démarrage** : `npm run start` (c'est la commande par défaut de la plupart des panels ; elle applique les migrations, enregistre les commandes slash, lance le bot). `npm install` génère le client Prisma tout seul.
 5. Redémarre, ouvre `https://TON-DOMAINE` : les joueurs arrivent sur leur espace, les admins ont `/admin`. Les boutons 🌐 de `/menu` et `/panel` apparaissent.
 Le dossier `prisma/migrations` doit être dans ton dépôt GitHub (privé) : fais `git add prisma/migrations` si ce n'est pas déjà le cas.
 

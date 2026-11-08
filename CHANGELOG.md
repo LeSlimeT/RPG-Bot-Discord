@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.30.2] — Default start does the full startup
+- `npm start` now runs `scripts/start.sh` (migrations, slash commands, bot) because panel hosts run `npm run start` by default; the plain `node src/index.js` is `npm run start:bare`. `start:prod` removed.
+
 ## [0.30.1] — Hosting panels (GitHub deploys)
 - The web site listens on the host's `PORT` variable when `WEB_PORT` is not set.
 - `prisma` moved to the dependencies and `npm install` now runs `prisma generate`, so a deploy that installs only production packages still works. New `npm run start:prod` (migrations, slash commands, bot), also used by the Docker image.
