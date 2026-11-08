@@ -1,0 +1,21 @@
+SYSTEM v0.3.0 — Correctifs d'audit Phase 1
+
+CONTENU
+- src/commands/system.js : latence indisponible affichée proprement.
+- src/commands/register.js : réponse différée pendant l'enregistrement.
+- src/commands/profile.js : réponse différée pendant la lecture du profil.
+- src/commands/admin.js : réponse différée pendant la vérification du niveau admin.
+- src/events/interaction-create.js : mise à jour de la réponse initiale en cas d'erreur après deferReply.
+- src/index.js : arrêt avec code d'échec en cas d'erreur fatale non gérée.
+
+APPLICATION
+1. Arrête le bot (Ctrl+C dans son terminal).
+2. Fais une copie de sauvegarde du dossier SYSTEM_v0.3.0.
+3. Décompresse ce correctif dans le dossier du projet et accepte le remplacement des 6 fichiers indiqués.
+4. NE REMPLACE PAS le fichier .env.
+5. NE SUPPRIME PAS prisma/migrations/ : conserve notamment la migration init créée sur ton PC.
+6. Dans le dossier du projet, lance : npm test
+7. Si les tests passent, relance : npm start
+8. Teste /system, /admin status, /register et /profile.
+
+Ce correctif ne modifie ni le schéma Prisma, ni les migrations, ni les données PostgreSQL.

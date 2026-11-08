@@ -1,0 +1,4 @@
+# HTTPS certificate and renewal are automatic for a real domain. DOMAIN=localhost gives a local test address, DOMAIN=:80 plain HTTP (no domain).
+{$DOMAIN:localhost} {
+	reverse_proxy bot:3000
+}

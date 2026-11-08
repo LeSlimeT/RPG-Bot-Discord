@@ -1,0 +1,290 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum SystemAdminLevel {
+  MODERATOR
+  RPG_ADMIN
+  PRINCIPAL_ADMIN
+}
+enum CombatKind {
+  HUNT
+  RANK_EXAM
+  DUNGEON
+  TOWER
+}
+enum RunStatus {
+  ACTIVE
+  CLEARED
+  FAILED
+  EXPIRED
+}
+enum CombatStatus {
+  ACTIVE
+  WON
+  LOST
+  EXPIRED
+}
+enum HunterRank {
+  E
+  D
+  C
+  B
+  A
+  S
+  SS
+  SSS
+  NATIONAL
+  TRANSCENDENT
+}
+model BotGuild {
+ id String @id
+ name String?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ adminRoles AdminRoleAssignment[]
+ auditLogs AdminAuditLog[]
+ players Player[]
+}
+model AdminRoleAssignment {
+ id String @id @default(cuid())
+ guildId String
+ discordRoleId String
+ level SystemAdminLevel
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ guild BotGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+ @@unique([guildId, discordRoleId])
+ @@index([guildId, level])
+}
+model AdminAuditLog {
+ id String @id @default(cuid())
+ guildId String
+ actorId String
+ actorTag String?
+ action String
+ targetType String?
+ targetId String?
+ details Json?
+ createdAt DateTime @default(now())
+ guild BotGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+ @@index([guildId, createdAt])
+ @@index([actorId, createdAt])
+}
+model Player {
+ id String @id @default(cuid())
+ guildId String
+ discordUserId String
+ discordTag String?
+ characterName String
+ level Int @default(1)
+ experience Int @default(0)
+ unspentPoints Int @default(0)
+ rank HunterRank @default(E)
+ strength Int @default(5)
+ agility Int @default(5)
+ intelligence Int @default(5)
+ vitality Int @default(5)
+ perception Int @default(5)
+ maxHp Int @default(100)
+ currentHp Int @default(100)
+ maxMp Int @default(50)
+ currentMp Int @default(50)
+ className String?
+ towerFloor Int @default(0)
+ gold Int @default(0)
+ hpAt DateTime @default(now())
+ mpAt DateTime @default(now())
+ talentId String?
+ isActive Boolean @default(true)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ guild BotGuild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+ skills PlayerSkill[]
+ combatSessions CombatSession[]
+ quests PlayerQuest[]
+ inventory InventoryItem[]
+ gear Gear[]
+ dungeonRuns DungeonRun[]
+ hunterGuildId String?
+ pvpWins Int @default(0)
+ pvpLosses Int @default(0)
+ worldHits WorldEventHit[]
+ hunterGuild HunterGuild? @relation(fields: [hunterGuildId], references: [id], onDelete: SetNull)
+ @@unique([guildId, discordUserId])
+ @@index([guildId, rank, level])
+ @@index([guildId, experience])
+}
+// A player guild ("guilde de chasseurs"), not to be confused with BotGuild (the Discord server). Deleting one only detaches its members.
+model HunterGuild {
+ id String @id @default(cuid())
+ guildId String
+ name String
+ leaderId String
+ missionKey String
+ missionProgress Int @default(0)
+ missionPaidKey String?
+ createdAt DateTime @default(now())
+ members Player[]
+ @@unique([guildId, name])
+}
+// A server-wide boss: everyone chips away at one shared HP pool; rewards follow the damage dealt.
+model WorldEvent {
+ id String @id @default(cuid())
+ guildId String
+ name String
+ maxHp Int
+ hp Int
+ status String @default("ACTIVE")
+ endsAt DateTime
+ createdAt DateTime @default(now())
+ hits WorldEventHit[]
+ @@index([guildId, status])
+}
+model WorldEventHit {
+ id String @id @default(cuid())
+ eventId String
+ playerId String
+ damage Int @default(0)
+ lastHitAt DateTime @default(now())
+ event WorldEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+ player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+ @@unique([eventId, playerId])
+}
+// Content created by administrators from Discord. They extend the built-in catalogues; disabling hides them from hunts, shop and loot
+// but pieces already owned keep working.
+model CustomMonster {
+ id String @id
+ name String
+ level Int
+ hp Int
+ attack Int
+ defense Int
+ xp Int
+ enabled Boolean @default(true)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+model CustomGear {
+ id String @id
+ name String
+ description String @default("")
+ slot String
+ tier Int
+ requiredLevel Int
+ price Int
+ bonus Json
+ enabled Boolean @default(true)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+model CustomDungeon {
+ id String @id
+ name String
+ rank String
+ requiredLevel Int
+ rooms Int
+ pool Json
+ boss String
+ clearXp Int
+ enabled Boolean @default(true)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+// Game settings changed by administrators (see src/data/settings.js). A missing row means the built-in default.
+model GameSetting {
+ key String @id
+ value Float
+ updatedAt DateTime @updatedAt
+}
+model PlayerSkill {
+ id String @id @default(cuid())
+ playerId String
+ skillId String
+ level Int @default(1)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+ @@unique([playerId, skillId])
+ @@index([playerId])
+}
+model CombatSession {
+ id String @id @default(cuid())
+ playerId String
+ kind CombatKind
+ monsterId String
+ targetRank HunterRank?
+ dungeonRunId String?
+ status CombatStatus @default(ACTIVE)
+ turn Int @default(1)
+ state Json
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+ dungeonRun DungeonRun? @relation(fields: [dungeonRunId], references: [id], onDelete: Cascade)
+ actions CombatAction[]
+ @@index([playerId, status])
+ @@index([dungeonRunId])
+}
+model CombatAction {
+ id String @id @default(cuid())
+ sessionId String
+ turn Int
+ action String
+ log Json
+ createdAt DateTime @default(now())
+ session CombatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+ @@index([sessionId, turn])
+}
+model PlayerQuest {
+ id String @id @default(cuid())
+ playerId String
+ questId String
+ periodKey String
+ progress Int @default(0)
+ claimedAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+ @@unique([playerId, questId, periodKey])
+ @@index([playerId, periodKey])
+}
+model DungeonRun {
+ id String @id @default(cuid())
+ playerId String
+ dungeonId String
+ status RunStatus @default(ACTIVE)
+ rooms Json
+ roomIndex Int @default(0)
+ party Json?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+ sessions CombatSession[]
+ @@index([playerId, status])
+}
+model InventoryItem {
+ id String @id @default(cuid())
+ playerId String
+ itemId String
+ quantity Int @default(0)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+ @@unique([playerId, itemId])
+}
+model Gear {
+ id String @id @default(cuid())
+ playerId String
+ gearId String
+ rarity String
+ upgrade Int @default(0)
+ slot String?
+ createdAt DateTime @default(now())
+ player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+ @@unique([playerId, slot])
+ @@index([playerId])
+}
