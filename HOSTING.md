@@ -28,6 +28,20 @@ Objectif : tout faire tourner sur un petit serveur (VPS) avec **une seule comman
    Au premier démarrage : la base PostgreSQL est créée, les tables sont appliquées, les commandes slash sont enregistrées, le bot démarre, et Caddy obtient tout seul le certificat HTTPS.
 5. Ouvre `https://system.tondomaine.com` et connecte-toi avec Discord. Les boutons 🌐 de `/menu` et `/panel` pointent maintenant vers ce site.
 
+## Hébergeur avec panel (Altare et similaires, déploiement depuis GitHub)
+Si l'hébergeur te donne un domaine, rien d'autre à acheter : le bot sert lui-même le site.
+1. **Portail Discord** → OAuth2 → Redirects : ajoute `https://TON-DOMAINE/callback` (le domaine donné par l'hébergeur, en `https`).
+2. **Variables d'environnement** du bot (dans le panel) : `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, `DATABASE_URL` (ta base, par exemple Supabase en connexion directe ou session pooler), et pour le site :
+   ```
+   DISCORD_CLIENT_SECRET=...
+   WEB_BASE_URL=https://TON-DOMAINE
+   ```
+   `WEB_BASE_URL` : sans `/` à la fin, exactement l'adresse que tu tapes dans le navigateur.
+3. **Port** : le site écoute sur la variable `PORT` du panel si elle existe, sinon sur `WEB_PORT` (3000 par défaut). Si l'hébergeur te demande « quel port ton application utilise », donne celui-là (ou fixe `WEB_PORT` à la valeur qu'il impose).
+4. **Commande de démarrage** : `npm run start:prod` (applique les migrations, enregistre les commandes slash, lance le bot). `npm install` génère le client Prisma tout seul.
+5. Redémarre, ouvre `https://TON-DOMAINE` : les joueurs arrivent sur leur espace, les admins ont `/admin`. Les boutons 🌐 de `/menu` et `/panel` apparaissent.
+Le dossier `prisma/migrations` doit être dans ton dépôt GitHub (privé) : fais `git add prisma/migrations` si ce n'est pas déjà le cas.
+
 ## Sans nom de domaine
 Mets `DOMAIN=:80` et `WEB_BASE_URL=http://IP_DU_SERVEUR` (et le redirect `http://IP_DU_SERVEUR/callback` dans Discord). Le site marche en HTTP simple : ne l'utilise que pour tester, les sessions ne sont pas chiffrées.
 

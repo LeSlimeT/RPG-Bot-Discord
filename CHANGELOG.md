@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.30.1] — Hosting panels (GitHub deploys)
+- The web site listens on the host's `PORT` variable when `WEB_PORT` is not set.
+- `prisma` moved to the dependencies and `npm install` now runs `prisma generate`, so a deploy that installs only production packages still works. New `npm run start:prod` (migrations, slash commands, bot), also used by the Docker image.
+- `HOSTING.md`: section for panel hosts that give a domain (Altare and similar).
+
 ## [0.30.0] — Easy hosting
 - **Docker hosting**: `docker-compose.yml`, `Dockerfile` and `Caddyfile` run the bot, its PostgreSQL database and an HTTPS reverse proxy (automatic certificate) with `docker compose up -d --build`. On start the bot applies the migrations (or creates the tables when the project has no `prisma/migrations` folder), registers the slash commands and starts the web site. Step-by-step guide in French: `HOSTING.md` (domain, redirect, backups, updates, no-domain and local test modes).
 - **Simpler web configuration**: `DISCORD_CLIENT_SECRET` alone now enables the dashboard on `http://localhost:3000`. `WEB_BASE_URL` (public address when hosted) and `WEB_SESSION_SECRET` are optional; without the latter the session key is derived from the bot token.

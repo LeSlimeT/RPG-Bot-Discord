@@ -5,7 +5,7 @@ import { hasAdminLevel } from "../src/services/admin-permissions.js";
 
 test("project identity is configured", () => {
   assert.equal(BOT_NAME, "SYSTEM");
-  assert.equal(BOT_VERSION, "0.30.0");
+  assert.equal(BOT_VERSION, "0.30.1");
 });
 
 test("admin hierarchy is ordered and denies insufficient access", () => {

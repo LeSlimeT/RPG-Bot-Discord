@@ -18,7 +18,8 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info")
 });
 
-const parsed = envSchema.safeParse(process.env);
+// Hosting panels usually hand the port over as PORT.
+const parsed = envSchema.safeParse({ ...process.env, WEB_PORT: process.env.WEB_PORT ?? process.env.PORT });
 if (!parsed.success) {
   console.error("Invalid environment configuration:", parsed.error.flatten().fieldErrors);
   process.exit(1);
